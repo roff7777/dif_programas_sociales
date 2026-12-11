@@ -1,0 +1,6 @@
+node_modules
+.env
+.env.local
+back4app/public
+back4app/.parse.local
+.DS_Store
