@@ -8,9 +8,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "deploy": "npm run build && cd back4app && b4a deploy"
+    "deploy": "npm run build && npm run deploy:cloud && npm run deploy:web",
+    "deploy:cloud": "cd back4app && b4a deploy",
+    "deploy:web": "npx -y firebase-tools deploy --only hosting",
+    "setup:back4app": "node scripts/setup-back4app.mjs"
   },
   "dependencies": {
+    "events": "^3.3.0",
     "html5-qrcode": "^2.3.9",
     "lucide-react": "^1.89.0",
     "parse": "^8.7.1",

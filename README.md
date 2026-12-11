@@ -1,6 +1,6 @@
 # DIF · Padrón de Derechohabientes y Programas Sociales
 
-Aplicación web (React + Vite + Tailwind CSS v4) sobre **Parse Server en Back4App** para el personal de captura del DIF municipal.
+Aplicación web (React + Vite + Tailwind CSS v4) con backend **Parse Server en Back4App** y hosting en **Firebase** para el personal de captura del DIF municipal.
 
 ## Módulos
 
@@ -36,25 +36,32 @@ Sin `.env` la app corre en **modo demo** (datos en `localStorage`, cualquier usu
 
 > La cámara requiere HTTPS (o `localhost`).
 
-## Configuración en Back4App
+## Producción
 
-1. Cree una app en Back4App. En **App Settings → Security & Keys** copie *Application ID* y *JavaScript Key* a `.env`.
-2. Cree los usuarios capturistas en el **Dashboard → _User** (username/password). No hay registro público.
-3. Despliegue el Cloud Code (folio consecutivo atómico, validación y unicidad de CURP, bloqueo de cambios de folio/QR):
-   ```bash
-   npm i -g b4a          # CLI de Back4App
-   cd back4app && b4a configure accountkey && b4a add   # vincula la carpeta con su app
-   ```
-4. **Permisos (Class Level Permissions)** — en el Dashboard, para `Beneficiario` y `ProgramaSocial`: quite *Public* y otorgue lectura/escritura solo a *Authenticated* (o a un Role `capturista`). La clase `Contador` solo con master key.
-5. Índices recomendados: `Beneficiario.folio`, `Beneficiario.curp`, `Beneficiario.qrToken` (únicos).
+- **App web:** https://dif-programas-sociales.web.app (Firebase Hosting, proyecto `dif-programas-sociales`)
+- **Backend:** Back4App (Parse Server), app `dif_programas_sociales`: base de datos + Cloud Code
 
-## Despliegue (Back4App Web Hosting)
+## Configuración inicial de Back4App (una sola vez)
+
+1. `.env` con `VITE_PARSE_APP_ID`, `VITE_PARSE_JS_KEY` y `VITE_PUBLIC_URL=https://dif-programas-sociales.web.app/`.
+2. `.env.deploy` con `PARSE_MASTER_KEY=...` (excluido de git; nunca lo suba).
+3. CLI de Back4App: `b4a configure accountkey`; la carpeta `back4app/` ya está vinculada (`.parse.project`; `.parse.local` se genera con `b4a add`).
+4. `npm run setup:back4app` — idempotente. Configura:
+   - Permisos: `Beneficiario` y `ProgramaSocial` solo para usuarios autenticados (sin borrado de derechohabientes); `Contador` solo master key.
+   - `_User`: registro público bloqueado (los usuarios se crean solo con master key).
+   - Índices de folio, CURP y qrToken.
+   - Usuario `capturista1` con contraseña aleatoria (o `-- --usuario <nombre>` para otro).
+   - Carga de los programas de Huixquilucan (omite los existentes).
+
+## Despliegue
 
 ```bash
-npm run deploy     # vite build → back4app/public  y  b4a deploy (cloud + public)
+npm run deploy         # build + Cloud Code (Back4App) + web (Firebase)
+npm run deploy:web     # solo la app web en Firebase Hosting
+npm run deploy:cloud   # solo Cloud Code en Back4App
 ```
 
-Active **Server Settings → Web Hosting** y asigne un subdominio (`https://<sub>.b4a.app`). La app usa `HashRouter`, así que no requiere reglas de reescritura. Si el dominio público difiere, defina `VITE_PUBLIC_URL` para que los QR apunten a él.
+Firebase requiere `npx firebase-tools login` la primera vez. La app usa `HashRouter`, así que funciona en cualquier hosting estático. Con `.env` presente, `npm run dev` se conecta a la **base de datos de producción**; para pruebas sin tocarla, renombre `.env` y se usa el modo demo.
 
 ## Modelo de datos
 

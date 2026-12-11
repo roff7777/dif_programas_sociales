@@ -4,3 +4,5 @@ node_modules
 back4app/public
 back4app/.parse.local
 .DS_Store
+.env.deploy
+.firebase/

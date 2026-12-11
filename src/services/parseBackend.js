@@ -41,7 +41,14 @@ export const parseBackend = {
       return u ? { id: u.id, username: u.get('username') } : null
     },
     async login(username, password) {
-      const u = await Parse.User.logIn(username, password)
+      let u
+      try {
+        u = await Parse.User.logIn(username, password)
+      } catch (e) {
+        if (e.code === Parse.Error.OBJECT_NOT_FOUND) throw new Error('Usuario o contraseña incorrectos')
+        if (e.code === Parse.Error.CONNECTION_FAILED) throw new Error('Sin conexión con el servidor. Revisa tu internet.')
+        throw e
+      }
       return { id: u.id, username: u.get('username') }
     },
     async logout() { await Parse.User.logOut() },
